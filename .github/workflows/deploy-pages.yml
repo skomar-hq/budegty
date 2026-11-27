@@ -1,0 +1,71 @@
+name: Déployer Budget à deux sur GitHub Pages
+
+# Déploie le front statique (frontend/) sur GitHub Pages à chaque push
+# sur la branche main. Le backend est Supabase : aucune donnée n'est
+# déployée ici, seulement l'interface.
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      # Injecte la config Supabase dans le front, à partir des secrets
+      # du dépôt (Settings > Secrets and variables > Actions) :
+      #   SUPABASE_URL      = https://xxxxxxxxxxxx.supabase.co
+      #   SUPABASE_ANON_KEY = clé « anon public » (jamais la service_role)
+      # Si les secrets sont absents, le fichier config.js d'origine est
+      # conservé et l'app démarre en mode démo (localStorage).
+      - name: Injecter la config Supabase (si les secrets existent)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            cat > frontend/config.js <<EOF
+          window.BUDGET_A_DEUX_CONFIG = {
+            SUPABASE_URL: "$SUPABASE_URL",
+            SUPABASE_ANON_KEY: "$SUPABASE_ANON_KEY"
+          };
+          EOF
+            echo "Config Supabase injectée."
+          else
+            echo "Secrets Supabase absents : déploiement en mode démo."
+          fi
+
+      - name: Préparer le site statique
+        run: |
+          mkdir -p _site
+          cp -r frontend/* _site/
+          # Le front est une SPA à un seul fichier d'entrée : le 404
+          # renvoie vers index.html pour que le rechargement fonctionne.
+          cp _site/index.html _site/404.html
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Téléverser le site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

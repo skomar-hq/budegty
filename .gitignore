@@ -1,0 +1,11 @@
+# Budget à deux — V2 — fichiers à ne jamais commiter
+# (la clé publishable Supabase, elle, est faite pour le navigateur et
+# peut figurer dans frontend/config.js ; en revanche, aucune clé
+# secrète ne doit jamais entrer dans ce dépôt)
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+.DS_Store
+HISTORY.md

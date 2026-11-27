@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget à deux — V2</title>
+<link rel="stylesheet" href="styles.css">
+<!-- Supabase JS : chargé uniquement si une config est présente (voir app.js).
+     En mode démo, aucune requête réseau n'est faite. -->
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Budget à deux</h1>
+  <div class="sub">Français · $ CAD · V2 — Supabase + GitHub Pages</div>
+  <div><span class="mode-badge" id="modeBadge">Mode démo — aucune donnée envoyée</span></div>
+  <div class="auth-row">
+    <span class="muted" id="userEmailLabel" hidden></span>
+    <button class="btn secondary small" id="signOutBtn" type="button" hidden>Se déconnecter</button>
+  </div>
+  <div class="month-nav" id="monthNav">
+    <button id="prevMonth" aria-label="Mois précédent">‹</button>
+    <h2 id="monthLabel">—</h2>
+    <button id="nextMonth" aria-label="Mois suivant">›</button>
+  </div>
+  <p class="hint" id="headerHint">Glissez vers la gauche ou la droite pour passer d'un onglet à l'autre</p>
+</header>
+
+<div id="loginScreen" hidden>
+  <div class="card login-card">
+    <h3>Connexion</h3>
+    <p class="muted">Connectez-vous pour synchroniser votre budget entre les deux membres du foyer.</p>
+    <form id="loginForm">
+      <label>Courriel <input id="loginEmail" type="email" required autocomplete="email" placeholder="vous@exemple.ca"></label>
+      <label>Mot de passe <input id="loginPassword" type="password" required autocomplete="current-password"></label>
+      <p class="error" id="loginError" hidden></p>
+      <div class="actions"><button class="btn" type="submit" id="loginSubmit">Se connecter</button></div>
+    </form>
+  </div>
+</div>
+
+<main id="swipeZone">
+  <!-- ============================ REVENUS ============================ -->
+  <section class="tab" id="tab-revenus" data-tab="revenus">
+    <h3>Revenus — aux deux semaines</h3>
+    <div id="incomeList"></div>
+    <div class="card">
+      <h4>Ajouter un revenu</h4>
+      <form id="incomeForm">
+        <label>Personne
+          <select id="incomeOwner"><option value="person1">Personne 1</option><option value="person2">Personne 2</option></select>
+        </label>
+        <label>Libellé <input id="incomeLabel" value="Salaire" required></label>
+        <label>Montant par paye ($) <input id="incomeAmount" type="number" min="0" step="0.01" placeholder="2000" required></label>
+        <label>Première paye connue <input id="incomeFirstPay" type="date"></label>
+        <div class="actions"><button class="btn" type="submit">Ajouter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================ FIXES ============================ -->
+  <section class="tab" id="tab-fixes" data-tab="fixes">
+    <h3>Dépenses fixes mensuelles</h3>
+    <div class="pills" id="fixedFilter">
+      <button class="pill active" data-filter="all">Toutes</button>
+      <button class="pill" data-filter="common">Communes</button>
+      <button class="pill" data-filter="person1">Personne 1</button>
+      <button class="pill" data-filter="person2">Personne 2</button>
+    </div>
+    <div id="fixedList"></div>
+    <div class="card">
+      <h4>Ajouter une dépense fixe</h4>
+      <form id="fixedForm">
+        <label>Libellé <input id="fixedLabel" required placeholder="Loyer"></label>
+        <label>Montant mensuel ($) <input id="fixedAmount" type="number" min="0" step="0.01" required></label>
+        <label>Jour du mois (1 à 31) <input id="fixedDay" type="number" min="1" max="31" value="1" required></label>
+        <div id="fixedOwnerWrap">
+          <label>Personne
+            <select id="fixedOwner"><option value="person1">Personne 1</option><option value="person2">Personne 2</option></select>
+          </label>
+        </div>
+        <label class="inline"><input id="fixedCommon" type="checkbox"> Dépense commune — visible par les deux, comptée à 50 % chacun</label>
+        <div class="actions"><button class="btn" type="submit">Ajouter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================ ENVELOPPES ============================ -->
+  <section class="tab" id="tab-enveloppes" data-tab="enveloppes">
+    <h3>Enveloppes — dépenses variables</h3>
+    <div class="pills" id="envelopeFilter">
+      <button class="pill active" data-filter="all">Toutes</button>
+      <button class="pill" data-filter="common">Communes</button>
+      <button class="pill" data-filter="person1">Personne 1</button>
+      <button class="pill" data-filter="person2">Personne 2</button>
+    </div>
+    <div id="envelopeList"></div>
+    <div class="card">
+      <h4>Ajouter une enveloppe</h4>
+      <form id="envelopeForm">
+        <label>Nom <input id="envelopeName" required placeholder="Épicerie"></label>
+        <label>Budget mensuel ($) <input id="envelopeBudget" type="number" min="0" step="0.01" required></label>
+        <div id="envelopeOwnerWrap">
+          <label>Personne
+            <select id="envelopeOwner"><option value="person1">Personne 1</option><option value="person2">Personne 2</option></select>
+          </label>
+        </div>
+        <label class="inline"><input id="envelopeCommon" type="checkbox"> Enveloppe commune — visible par les deux, comptée à 50 % chacun</label>
+        <label>Couleur</label>
+        <div class="color-palette" id="colorPalette"></div>
+        <label>Couleur personnalisée <input id="envelopeColorCustom" type="color" value="#c9a227"></label>
+        <div class="actions"><button class="btn" type="submit">Ajouter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================ CARTE ============================ -->
+  <section class="tab" id="tab-carte" data-tab="carte">
+    <h3>Vos cartes <span id="cardCount"></span></h3>
+    <div id="cardNotices"></div>
+    <div class="pills" id="cardPills"></div>
+    <div id="cardDetail"></div>
+    <div class="card">
+      <h4 id="cardFormTitle">Ajouter une carte (max 3)</h4>
+      <form id="cardForm">
+        <label>Nom <input id="cardName" required placeholder="CIBC Costco"></label>
+        <label>Limite ($) <input id="cardLimit" type="number" min="0" step="0.01" required></label>
+        <label>Jour du relevé (1 à 31) <input id="cardStatementDay" type="number" min="1" max="31" value="9" required></label>
+        <label>Jour limite de paiement (1 à 31) <input id="cardDueDay" type="number" min="1" max="31" value="30" required></label>
+        <div id="cardOwnerWrap">
+          <label>Personne
+            <select id="cardOwner"><option value="person1">Personne 1</option><option value="person2">Personne 2</option></select>
+          </label>
+        </div>
+        <label class="inline"><input id="cardCommon" type="checkbox"> Carte commune — visible par les deux, montant dû partagé 50 / 50</label>
+        <label>Alerte si le solde atteint ce % de la limite <input id="cardNotifyPct" type="number" min="1" max="100" placeholder="75"></label>
+        <div class="actions"><button class="btn" type="submit">Enregistrer la carte</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================ BUDGET ============================ -->
+  <section class="tab" id="tab-budget" data-tab="budget">
+    <h3>Budget — vue d'ensemble</h3>
+    <div class="view-switch" id="budgetViews">
+      <button class="pill active" data-view="foyer">Vue foyer</button>
+      <button class="pill" data-view="person1">Budget de la personne 1</button>
+      <button class="pill" data-view="person2">Budget de la personne 2</button>
+    </div>
+    <div id="budgetSummary"></div>
+    <div class="card">
+      <h4>Tableau prévisionnel — prévu vs réel</h4>
+      <div id="forecastTable"></div>
+    </div>
+    <div class="charts">
+      <div class="card"><h4>Par pôle de dépense</h4><canvas id="chartPoles" width="260" height="260"></canvas><div class="legend" id="legendPoles"></div></div>
+      <div class="card"><h4>Par personne</h4><canvas id="chartPersonnes" width="260" height="260"></canvas><div class="legend" id="legendPersonnes"></div></div>
+    </div>
+    <div class="card" id="cardShares"></div>
+    <div class="card">
+      <h4>Objectif d'épargne — Cartagena</h4>
+      <div id="goalCartagena"></div>
+    </div>
+    <div class="card">
+      <h4>Réglages du foyer</h4>
+      <form id="settingsForm">
+        <label>Nombre de personnes du foyer
+          <select id="householdSize"><option value="1">1 personne</option><option value="2" selected>2 personnes</option></select>
+        </label>
+        <label>Prénom — personne 1 <input id="person1Name" value="Personne 1"></label>
+        <label>Prénom — personne 2 <input id="person2Name" value="Personne 2"></label>
+        <div class="actions"><button class="btn" type="submit">Enregistrer</button></div>
+      </form>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn secondary small" id="exportBtn">Exporter (JSON)</button>
+        <button class="btn secondary small" id="importBtn">Importer (JSON)</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <button class="btn danger small" id="resetDemoBtn">Réinitialiser la démo</button>
+      </div>
+      <p class="muted" id="authBox">Non connecté à Supabase (mode démo).</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom" id="bottomNav">
+  <button data-tab="budget" class="active"><span class="ico">◷</span>Budget</button>
+  <button data-tab="revenus"><span class="ico">◉</span>Revenus</button>
+  <button data-tab="fixes"><span class="ico">▦</span>Fixes</button>
+  <button data-tab="enveloppes"><span class="ico">✉</span>Enveloppes</button>
+  <button data-tab="carte"><span class="ico">▭</span>Carte<span class="count" id="cardBadge" hidden>0</span></button>
+</nav>
+
+<footer id="appFooter">Budget à deux — V2 · GitHub Pages + Supabase · Données en $ CAD</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Budget à deux — V2 — Styles
+   Accent doré #c9a227 (pas de vert). Barre de navigation flottante
+   style iOS 27 (pilule en verre dépoli). Interface en français.
+   ========================================================================== */
+
+:root {
+  --gold: #c9a227;
+  --gold-dark: #d9a441;
+  --gold-ink: #2b2100;
+  --bg: #141007;
+  --surface: #221c0e;
+  --surface-2: #2e2716;
+  --card: #3a2f14;
+  --text: #f5efdd;
+  --muted: #b8ab84;
+  --border: #4a3f22;
+  --danger: #e0655a;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 120px;
+}
+
+header.top {
+  text-align: center;
+  padding: 18px 16px 6px;
+}
+
+header.top h1 {
+  font-family: Georgia, serif;
+  font-weight: 600;
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+header.top .sub {
+  color: var(--muted);
+  font-size: .85rem;
+  margin-top: 4px;
+}
+
+.mode-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.auth-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+.auth-row .muted { font-size: .85rem; color: var(--muted); }
+
+/* Écran de connexion */
+#loginScreen { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+.login-card { max-width: 480px; margin: 0 auto; }
+.error { color: var(--danger); font-size: .9rem; }
+
+[hidden] { display: none !important; }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0 4px;
+}
+
+.month-nav h2 {
+  font-family: Georgia, serif;
+  margin: 0;
+  font-size: 1.5rem;
+  text-transform: capitalize;
+}
+
+.month-nav button, .icon-btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: .85rem;
+  margin: 6px 16px 14px;
+}
+
+main { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+section.tab { display: none; }
+section.tab.active { display: block; animation: slidein .18s ease-out; }
+@keyframes slidein { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { section.tab.active { animation: none; } }
+
+h3 { font-family: Georgia, serif; margin: 18px 0 10px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.card.editing {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.card.gold {
+  background: linear-gradient(160deg, #4a3a10, #2e2608);
+  border-color: var(--gold);
+}
+
+.card h4 { margin: 0 0 6px; font-size: 1.05rem; }
+.card .amount { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.card .muted { color: var(--muted); font-size: .9rem; }
+
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.row + .row { margin-top: 6px; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: .75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.badge.gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 700; }
+.badge.common { background: #5a4a12; color: #ffe9a8; border-color: var(--gold); }
+
+.progress { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.progress > div { height: 100%; background: var(--gold); border-radius: 999px; }
+.progress.over > div { background: var(--danger); }
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.btn {
+  background: var(--gold);
+  color: var(--gold-ink);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+.btn.secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+.btn.small { padding: 6px 12px; font-size: .85rem; }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+
+input, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  width: 100%;
+}
+input[type="color"] { padding: 2px; height: 40px; }
+input[type="checkbox"] { width: auto; }
+
+label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+label.inline { display: flex; align-items: center; gap: 8px; color: var(--text); margin: 12px 0 0; }
+
+form .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+.color-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.color-palette button {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid transparent; padding: 0;
+}
+.color-palette button.selected { border-color: #fff; outline: 2px solid var(--gold); }
+
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.pill {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 9px 14px;
+}
+.pill.active { background: var(--gold); color: var(--gold-ink); font-weight: 700; border-color: var(--gold); }
+
+.view-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.view-switch .pill { flex: 1; text-align: center; }
+
+.notice {
+  border: 1px solid var(--gold);
+  background: #2e2608;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.notice.danger { border-color: var(--danger); background: #2e130f; }
+
+table.forecast { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.forecast th, table.forecast td { text-align: right; padding: 7px 4px; border-bottom: 1px solid var(--border); }
+table.forecast th:first-child, table.forecast td:first-child { text-align: left; }
+table.forecast tr.total td { font-weight: 700; border-top: 2px solid var(--gold); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.charts canvas { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+.legend { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.legend span { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+/* Barre de navigation flottante, style iOS 27 */
+nav.bottom {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  justify-content: space-around;
+  background: rgba(46, 39, 22, 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 999px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+}
+nav.bottom button {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 8px 2px 7px;
+  font-size: .72rem;
+  position: relative;
+}
+nav.bottom button .ico { display: block; font-size: 1.25rem; line-height: 1; }
+nav.bottom button.active { background: var(--gold); color: var(--gold-ink); font-weight: 700; }
+nav.bottom .count {
+  position: absolute; top: 2px; right: 12px;
+  background: var(--danger); color: #fff;
+  border-radius: 999px; font-size: .65rem; padding: 1px 6px; font-weight: 700;
+}
+
+footer { text-align: center; color: var(--muted); font-size: .8rem; margin: 24px 0; }
+
+@media (max-width: 480px) {
+  .charts { grid-template-columns: 1fr; }
+  .card .amount { font-size: 1.7rem; }
+}
