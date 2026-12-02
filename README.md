@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Budget à deux — V2
 
 Application de budget pour un foyer d'une ou deux personnes, en
@@ -69,6 +68,3 @@ connexion (courriel / mot de passe) au démarrage ; les données
 sont ensuite synchronisées entre les deux membres du foyer, en
 temps réel. Sans configuration, l'app fonctionne en mode démo
 local, sans aucune donnée envoyée.
-=======
-# budegty
->>>>>>> aece80443e67d499725f2a30286720c2ffd34567
