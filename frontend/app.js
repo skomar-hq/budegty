@@ -60,6 +60,7 @@ let pendingReload = false;
 let syncInFlight = false;
 let pendingSync = false;
 let authBusy = false;
+let syncError = null; // message d'erreur de synchro affiché dans le badge, jamais silencieux
 // Les payes ajustées et les ajustements de solde n'ont pas d'id propre
 // dans l'état local : on garde la correspondance clé locale -> id Supabase.
 const payOverrideIds = new Map();   // "incomeId|payDate" -> uuid
@@ -107,7 +108,7 @@ function demoSeed() {
   };
 }
 
-let state = loadDemo();
+let state = HAS_SUPABASE ? emptyState() : loadDemo();
 function loadDemo() {
   try {
     const raw = localStorage.getItem(DEMO_KEY);
@@ -301,9 +302,11 @@ function monthLabel() {
 function render() {
   const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
   $("#monthLabel").textContent = monthLabel();
-  $("#modeBadge").textContent = !HAS_SUPABASE
-    ? "Mode démo — aucune donnée envoyée"
-    : (currentUser ? "Connecté à Supabase" : "Connexion requise");
+  $("#modeBadge").textContent = syncError
+    ? syncError
+    : (!HAS_SUPABASE
+      ? "Mode démo — aucune donnée envoyée"
+      : (currentUser ? "Connecté à Supabase" : "Connexion requise"));
   $("#authBox").textContent = !HAS_SUPABASE
     ? "Non connecté à Supabase (mode démo). Remplissez frontend/config.js pour activer la synchro."
     : (currentUser
@@ -966,11 +969,17 @@ async function bootstrapHousehold(user) {
     myOwnerKey = members[0].owner_key || "person1";
     return true;
   }
-  const { data: hh, error: e1 } = await supabase.from("households")
-    .insert({ name: "Notre foyer", household_size: 2, created_by: user.id })
-    .select("id").single();
-  if (e1 || !hh) { console.error("[Budget à deux] création foyer :", e1?.message); return false; }
-  HOUSEHOLD_ID = hh.id;
+  // L'id du foyer est généré côté client et l'insertion se fait SANS
+  // .select() : la politique RLS de lecture sur households n'autorise
+  // que les membres du foyer, et l'utilisateur ne devient membre qu'à
+  // l'étape suivante. Un insert().select().single() ne renverrait donc
+  // aucune ligne et le bootstrap échouait en silence, en laissant
+  // l'app afficher les données de démo.
+  const newHouseholdId = uuidv4();
+  const { error: e1 } = await supabase.from("households")
+    .insert({ id: newHouseholdId, name: "Notre foyer", household_size: 2, created_by: user.id });
+  if (e1) { console.error("[Budget à deux] création foyer :", e1.message); return false; }
+  HOUSEHOLD_ID = newHouseholdId;
   myOwnerKey = "person1";
   const { error: e2 } = await supabase.from("household_members").insert({
     household_id: HOUSEHOLD_ID, user_id: user.id, owner_key: "person1", display_name: "Personne 1",
@@ -1077,8 +1086,15 @@ async function handleSignedIn(user) {
   currentUser = user;
   const loaded = await loadFromSupabase();
   if (!loaded) {
-    const cached = loadCache();
-    if (cached) state = cached; // repli hors-ligne, données de la dernière synchro
+    // Ne JAMAIS garder les données de démo après une connexion Supabase :
+    // un foyer vide + un message d'erreur visible, sinon l'utilisateur
+    // croit que la démo est ses vraies données. Le cache hors-ligne n'est
+    // utilisé que si le foyer a bien été créé (HOUSEHOLD_ID défini),
+    // donc que les données en cache sont réelles.
+    syncError = "Erreur de synchronisation : foyer non créé. Vérifiez la console du navigateur.";
+    state = HOUSEHOLD_ID ? (loadCache() || emptyState()) : emptyState();
+  } else {
+    syncError = null;
   }
   syncSettingsInputs();
   showApp();
@@ -1089,6 +1105,7 @@ function handleSignedOut() {
   HOUSEHOLD_ID = null;
   myOwnerKey = "person1";
   settingsRowId = null;
+  syncError = null;
   if (realtimeChannel && supabase) { supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
   state = loadDemo();
   showLogin();
